@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# عند شراء النطاق، استبدل الرابط التالي بنطاقك:
+# Sitemap: https://www.نطاقك.com/sitemap.xml

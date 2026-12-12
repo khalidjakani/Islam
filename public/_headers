@@ -1,0 +1,18 @@
+# إعدادات Cloudflare Pages — رؤوس HTTP لكل مسارات الموقع
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(self), magnetometer=(), gyroscope=()
+
+/index.html
+  Cache-Control: public, max-age=300
+
+/og.png
+  Cache-Control: public, max-age=2592000
+
+/sitemap.xml
+  Cache-Control: public, max-age=3600
+
+/robots.txt
+  Cache-Control: public, max-age=3600
