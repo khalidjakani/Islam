@@ -1,0 +1,13 @@
+# الاعتماديات
+node_modules/
+
+# نواتج البناء (يبنيها Cloudflare بنفسه)
+dist/
+
+# ملفات محلية
+*.local
+.DS_Store
+npm-debug.log*
+yarn-error.log*
+.env
+.env.*
