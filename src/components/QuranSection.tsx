@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { BookOpen, Bookmark, ChevronLeft, Headphones, Play, Search, X } from "lucide-react";
-import { SURAHS, toArabicNumber, type Surah } from "../data/quran";
+import { BookOpen, Bookmark, ChevronLeft, ChevronRight, Headphones, Play, Search, X } from "lucide-react";
+import { SURAHS, type Surah } from "../data/quran";
 import { ayahAudioUrl, fetchSurah, type Ayah } from "../lib/quranApi";
 import SectionHeading from "./SectionHeading";
+import { useLocale } from "../i18n";
 
 interface QuranModalProps { surah: Surah; onClose: () => void }
 
 function QuranModal({ surah, onClose }: QuranModalProps) {
+  const { t, formatNumber } = useLocale();
   const [ayahs, setAyahs] = useState<Ayah[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -27,7 +29,7 @@ function QuranModal({ surah, onClose }: QuranModalProps) {
       .then(setAyahs)
       .catch((cause: unknown) => {
         if (cause instanceof DOMException && cause.name === "AbortError") return;
-        setError("تعذّر تحميل السورة الآن. تحقّق من اتصال الإنترنت ثم أعد المحاولة.");
+        setError(t("quranLoadError"));
       })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
 
@@ -37,7 +39,7 @@ function QuranModal({ surah, onClose }: QuranModalProps) {
       audioRef.current?.pause();
       audioRef.current = null;
     };
-  }, [surah.number, attempt]);
+  }, [surah.number, attempt, t]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
@@ -70,43 +72,43 @@ function QuranModal({ surah, onClose }: QuranModalProps) {
 
   return (
     <div className="reader-layer">
-      <button className="reader-backdrop" type="button" aria-label="إغلاق نافذة القرآن" onClick={onClose} />
+      <button className="reader-backdrop" type="button" aria-label={t("closeQuran")} onClick={onClose} />
       <div className="reader-dialog" role="dialog" aria-modal="true" aria-labelledby="reader-title" tabIndex={-1} ref={dialogRef}>
         <div className="reader-header">
-          <div className="reader-surah-number">{toArabicNumber(surah.number)}</div>
+          <div className="reader-surah-number">{formatNumber(surah.number)}</div>
           <div className="reader-title-copy">
-            <h3 id="reader-title">سورة {surah.name}</h3>
-            <p>{surah.origin} · {toArabicNumber(surah.verses)} آية</p>
+            <h3 id="reader-title">{t("surahName", { name: surah.name })}</h3>
+            <p>{t(surah.origin === "مكية" ? "meccan" : "medinan")} · {formatNumber(surah.verses)} {t("ayahCount")}</p>
           </div>
           <div className="reader-controls">
             <button className="reader-play-all" type="button" disabled={!ayahs.length || loading} onClick={() => activeAyah === null ? playAyah(0) : stopAudio()}>
-              <Play size={15} fill="currentColor" /> {activeAyah === null ? "استمع للسورة" : "إيقاف التلاوة"}
+              <Play size={15} fill="currentColor" /> {activeAyah === null ? t("playSurah") : t("stopRecitation")}
             </button>
-            <button className="icon-button reader-close" type="button" aria-label="إغلاق" onClick={onClose}><X size={19} /></button>
+            <button className="icon-button reader-close" type="button" aria-label={t("close")} onClick={onClose}><X size={19} /></button>
           </div>
         </div>
-        {audioError && <p className="reader-audio-error" role="status">تعذّر تشغيل الصوت. جرّب آية أخرى أو تحقّق من الاتصال.</p>}
+        {audioError && <p className="reader-audio-error" role="status">{t("quranAudioError")}</p>}
         <div className="reader-scroll" aria-live="polite">
-          {loading && <div className="reader-state"><span className="spinner" /><strong>جارٍ تحميل السورة…</strong></div>}
+          {loading && <div className="reader-state"><span className="spinner" /><strong>{t("loadingSurah")}</strong></div>}
           {!loading && error && (
             <div className="reader-state reader-error">
               <p>{error}</p>
-              <button type="button" className="button button-secondary" onClick={() => setAttempt((value) => value + 1)}>إعادة المحاولة</button>
+              <button type="button" className="button button-secondary" onClick={() => setAttempt((value) => value + 1)}>{t("retry")}</button>
             </div>
           )}
           {!loading && !error && (
             <div className="ayah-list">
               {ayahs.map((ayah, index) => (
                 <article className={`ayah-row ${activeAyah === index ? "ayah-active" : ""}`} key={ayah.number}>
-                  <p className="ayah-text" lang="ar">{ayah.text}<span className="ayah-end">۞ {toArabicNumber(ayah.numberInSurah)}</span></p>
-                  <button className="ayah-play" type="button" aria-label={`استمع للآية ${ayah.numberInSurah}`} onClick={() => activeAyah === index ? stopAudio() : playAyah(index)}>
+                  <p className="ayah-text" lang="ar">{ayah.text}<span className="ayah-end">۞ {formatNumber(ayah.numberInSurah)}</span></p>
+                  <button className="ayah-play" type="button" aria-label={t("playAyah", { number: formatNumber(ayah.numberInSurah) })} onClick={() => activeAyah === index ? stopAudio() : playAyah(index)}>
                     {activeAyah === index ? <span className="audio-bars" aria-hidden="true"><i /><i /><i /></span> : <Play size={13} fill="currentColor" />}
                   </button>
                 </article>
               ))}
             </div>
           )}
-          <p className="reader-footnote"><Headphones size={14} /> التلاوة بصوت مشاري العفاسي · نص القرآن من AlQuran Cloud</p>
+          <p className="reader-footnote"><Headphones size={14} /> {t("recitationNote")}</p>
         </div>
       </div>
     </div>
@@ -114,6 +116,8 @@ function QuranModal({ surah, onClose }: QuranModalProps) {
 }
 
 export default function QuranSection() {
+  const { locale, t, formatNumber } = useLocale();
+  const Chevron = locale === "ar" ? ChevronLeft : ChevronRight;
   const [query, setQuery] = useState("");
   const [showAll, setShowAll] = useState(false);
   const [selectedSurah, setSelectedSurah] = useState<Surah | null>(null);
@@ -127,8 +131,8 @@ export default function QuranSection() {
   const filtered = useMemo(() => {
     const normalized = query.trim();
     if (!normalized) return SURAHS;
-    return SURAHS.filter((surah) => surah.name.includes(normalized) || String(surah.number) === normalized || toArabicNumber(surah.number).includes(normalized));
-  }, [query]);
+    return SURAHS.filter((surah) => surah.name.includes(normalized) || String(surah.number) === normalized || formatNumber(surah.number).includes(normalized));
+  }, [formatNumber, query]);
   const visible = query || showAll ? filtered : filtered.slice(0, 12);
 
   const openSurah = (surah: Surah) => {
@@ -139,26 +143,26 @@ export default function QuranSection() {
 
   return (
     <section id="quran" className="section-shell content-section">
-      <SectionHeading eyebrow="نورٌ يتجدّد" title="موعدك مع القرآن" description="اقرأ بتأنٍّ، واستمع بقلبك. اختر سورة لتفتح المصحف وتبدأ التلاوة." icon={<BookOpen size={15} />} />
+      <SectionHeading eyebrow={t("quranEyebrow")} title={t("quranTitle")} description={t("quranDescription")} icon={<BookOpen size={15} />} />
 
       <div className="quran-toolbar">
-        <div className="quran-search-wrap"><Search size={17} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="ابحث باسم السورة أو رقمها" aria-label="ابحث عن سورة" /></div>
+        <div className="quran-search-wrap"><Search size={17} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t("searchSurahPlaceholder")} aria-label={t("searchSurahAria")} /></div>
         {lastRead && !query && (
           <button className="last-read-button" type="button" onClick={() => openSurah(SURAHS[lastRead - 1])}>
-            <Bookmark size={15} fill="currentColor" /> متابعة القراءة <span>سورة {SURAHS[lastRead - 1].name}</span>
+            <Bookmark size={15} fill="currentColor" /> {t("continueReading")} <span>{t("surahName", { name: SURAHS[lastRead - 1].name })}</span>
           </button>
         )}
       </div>
 
       {filtered.length === 0 ? (
-        <div className="empty-search"><Search size={22} /><p>لم نعثر على سورة بهذا الاسم.</p></div>
+        <div className="empty-search"><Search size={22} /><p>{t("emptySurahSearch")}</p></div>
       ) : (
         <div className="surah-grid">
           {visible.map((surah) => (
             <button className="surah-card" key={surah.number} type="button" onClick={() => openSurah(surah)}>
-              <span className="surah-number">{toArabicNumber(surah.number)}</span>
-              <span className="surah-info"><strong>سورة {surah.name}</strong><small>{surah.origin} <i /> {toArabicNumber(surah.verses)} آية</small></span>
-              <ChevronLeft className="surah-arrow" size={17} />
+              <span className="surah-number">{formatNumber(surah.number)}</span>
+              <span className="surah-info"><strong>{t("surahName", { name: surah.name })}</strong><small>{t(surah.origin === "مكية" ? "meccan" : "medinan")} <i /> {formatNumber(surah.verses)} {t("ayahCount")}</small></span>
+              <Chevron className="surah-arrow" size={17} />
             </button>
           ))}
         </div>
@@ -166,7 +170,7 @@ export default function QuranSection() {
 
       {!query && filtered.length > 12 && (
         <button className="show-more-button" type="button" onClick={() => setShowAll((value) => !value)}>
-          {showAll ? "عرض أقل" : "استعرض السور الـ ١١٤"} <ChevronLeft size={16} className={showAll ? "rotate-down" : ""} />
+          {showAll ? t("showLess") : t("browseAllSurahs")} <Chevron size={16} className={showAll ? "rotate-down" : ""} />
         </button>
       )}
 

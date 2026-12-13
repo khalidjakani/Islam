@@ -10,25 +10,26 @@ const HIJRI_OPTIONS: Intl.DateTimeFormatOptions = {
   year: "numeric",
 };
 
-export function getHijriParts(date: Date = new Date()): HijriParts {
+export function getHijriParts(date: Date = new Date(), locale: "ar" | "fr" = "ar"): HijriParts {
   let formatter: Intl.DateTimeFormat;
+  const calendarLocale = locale === "ar" ? "ar-SA-u-ca-islamic-umalqura" : "fr-FR-u-ca-islamic-umalqura";
   try {
-    formatter = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura", HIJRI_OPTIONS);
+    formatter = new Intl.DateTimeFormat(calendarLocale, HIJRI_OPTIONS);
   } catch {
-    formatter = new Intl.DateTimeFormat("ar-SA-u-ca-islamic", HIJRI_OPTIONS);
+    formatter = new Intl.DateTimeFormat(locale === "ar" ? "ar-SA-u-ca-islamic" : "fr-FR-u-ca-islamic", HIJRI_OPTIONS);
   }
   const parts = formatter.formatToParts(date);
   const find = (type: Intl.DateTimeFormatPartTypes) => parts.find((part) => part.type === type)?.value ?? "—";
   return { day: find("day"), month: find("month"), year: find("year") };
 }
 
-export function formatHijriDate(date: Date = new Date()): string {
-  const { day, month, year } = getHijriParts(date);
-  return `${day} ${month} ${year} هـ`;
+export function formatHijriDate(date: Date = new Date(), locale: "ar" | "fr" = "ar"): string {
+  const { day, month, year } = getHijriParts(date, locale);
+  return locale === "ar" ? `${day} ${month} ${year} هـ` : `${day} ${month} ${year} H`;
 }
 
-export function formatGregorianDate(date: Date = new Date()): string {
-  return new Intl.DateTimeFormat("ar", {
+export function formatGregorianDate(date: Date = new Date(), locale: "ar" | "fr" = "ar"): string {
+  return new Intl.DateTimeFormat(locale === "ar" ? "ar" : "fr-FR", {
     weekday: "long",
     day: "numeric",
     month: "long",

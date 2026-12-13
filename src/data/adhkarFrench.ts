@@ -1,0 +1,21 @@
+// Sens en français des invocations, l'arabe reste le texte de référence affiché en premier.
+export const ADHKAR_FRENCH: Record<string, string> = {
+  "morning-1": "Nous voici au matin et la royauté appartient à Allah. Louange à Allah. Nulle divinité n’est digne d’adoration sauf Allah, l’Unique, sans associé. À Lui appartiennent la royauté et la louange, et Il est capable de toute chose.",
+  "morning-2": "Ô Allah, par Toi nous voici au matin, par Toi nous voici au soir, par Toi nous vivons et nous mourons, et vers Toi est la résurrection.",
+  "morning-3": "Ô Allah, Tu es mon Seigneur. Nulle divinité n’est digne d’adoration sauf Toi. Tu m’as créé et je suis Ton serviteur. Je demeure fidèle à Ton pacte et à Ta promesse autant que je le peux. Je cherche refuge auprès de Toi contre le mal de ce que j’ai fait. Je reconnais Tes bienfaits envers moi et reconnais mon péché. Pardonne-moi, car nul ne pardonne les péchés sauf Toi.",
+  "morning-4": "Dis : « Il est Allah, Unique. Allah, Le Seul à être imploré pour ce que nous désirons. Il n’a jamais engendré et n’a pas été engendré. Et nul n’est égal à Lui. » Dis : « Je cherche protection auprès du Seigneur de l’aube naissante, contre le mal des êtres qu’Il a créés, contre le mal de l’obscurité quand elle s’approfondit, contre le mal de celles qui soufflent sur les nœuds et contre le mal de l’envieux lorsqu’il envie. » Dis : « Je cherche protection auprès du Seigneur des hommes, le Souverain des hommes, Dieu des hommes, contre le mal du mauvais conseiller furtif qui souffle le mal dans les poitrines des hommes, qu’il soit parmi les djinns ou parmi les hommes. »",
+  "morning-5": "Gloire et louange à Allah.",
+  "evening-1": "Nous voici au soir et la royauté appartient à Allah. Louange à Allah. Nulle divinité n’est digne d’adoration sauf Allah, l’Unique, sans associé. À Lui appartiennent la royauté et la louange, et Il est capable de toute chose.",
+  "evening-2": "Ô Allah, par Toi nous voici au soir, par Toi nous voici au matin, par Toi nous vivons et nous mourons, et vers Toi est le retour.",
+  "evening-3": "Ô Allah, Tu es mon Seigneur. Nulle divinité n’est digne d’adoration sauf Toi. Tu m’as créé et je suis Ton serviteur. Je demeure fidèle à Ton pacte et à Ta promesse autant que je le peux. Je cherche refuge auprès de Toi contre le mal de ce que j’ai fait. Je reconnais Tes bienfaits envers moi et reconnais mon péché. Pardonne-moi, car nul ne pardonne les péchés sauf Toi.",
+  "evening-4": "Dis : « Il est Allah, Unique. Allah, Le Seul à être imploré pour ce que nous désirons. Il n’a jamais engendré et n’a pas été engendré. Et nul n’est égal à Lui. » Dis : « Je cherche protection auprès du Seigneur de l’aube naissante, contre le mal des êtres qu’Il a créés, contre le mal de l’obscurité quand elle s’approfondit, contre le mal de celles qui soufflent sur les nœuds et contre le mal de l’envieux lorsqu’il envie. » Dis : « Je cherche protection auprès du Seigneur des hommes, le Souverain des hommes, Dieu des hommes, contre le mal du mauvais conseiller furtif qui souffle le mal dans les poitrines des hommes, qu’il soit parmi les djinns ou parmi les hommes. »",
+  "evening-5": "Je cherche refuge dans les paroles parfaites d’Allah contre le mal de ce qu’Il a créé.",
+  "prayer-1": "Je demande pardon à Allah.",
+  "prayer-2": "Ô Allah, Tu es la Paix et la paix vient de Toi. Béni sois-Tu, ô Détenteur de la majesté et de la générosité.",
+  "prayer-3": "Gloire à Allah.",
+  "prayer-4": "Louange à Allah.",
+  "prayer-5": "Allah est le plus Grand.",
+  "sleep-1": "C’est en Ton nom, ô Allah, que je meurs et que je vis.",
+  "sleep-2": "Ô Allah, protège-moi de Ton châtiment le jour où Tu ressusciteras Tes serviteurs.",
+  "sleep-3": "Allah ! Point de divinité à part Lui, le Vivant, Celui qui subsiste par Lui-même. Ni somnolence ni sommeil ne Le saisissent. À Lui appartient ce qui est dans les cieux et sur la terre. Qui peut intercéder auprès de Lui sans Sa permission ? Il connaît leur passé et leur avenir, et ils n’embrassent de Sa science que ce qu’Il veut. Son Trône déborde les cieux et la terre, dont la garde ne Lui coûte aucune peine. Il est le Très-Haut, le Très Grand.",
+};

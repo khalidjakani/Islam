@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowUpLeft, Clock3, LocateFixed, MapPin, Sunrise } from "lucide-react";
+import { ArrowUpLeft, ArrowUpRight, Clock3, LocateFixed, MapPin, Sunrise } from "lucide-react";
 import { localDateKey } from "../lib/dates";
+import { useLocale } from "../i18n";
 
 interface PrayerTimesProps { now: Date }
 interface Coordinates { latitude: number; longitude: number }
@@ -10,11 +11,11 @@ interface TimingsResponse {
 }
 
 const PRAYERS = [
-  { key: "Fajr", name: "الفجر", sub: "بداية النور", Icon: Sunrise },
-  { key: "Dhuhr", name: "الظهر", sub: "وسط النهار", Icon: Clock3 },
-  { key: "Asr", name: "العصر", sub: "سكينة المساء", Icon: Clock3 },
-  { key: "Maghrib", name: "المغرب", sub: "موعد الإفطار", Icon: Sunrise },
-  { key: "Isha", name: "العشاء", sub: "ختام اليوم", Icon: Clock3 },
+  { key: "Fajr", nameKey: "prayerFajr", subKey: "prayerFajrSub", Icon: Sunrise },
+  { key: "Dhuhr", nameKey: "prayerDhuhr", subKey: "prayerDhuhrSub", Icon: Clock3 },
+  { key: "Asr", nameKey: "prayerAsr", subKey: "prayerAsrSub", Icon: Clock3 },
+  { key: "Maghrib", nameKey: "prayerMaghrib", subKey: "prayerMaghribSub", Icon: Sunrise },
+  { key: "Isha", nameKey: "prayerIsha", subKey: "prayerIshaSub", Icon: Clock3 },
 ] as const;
 
 function apiDate(dateKey: string): string {
@@ -27,17 +28,17 @@ function minuteOfDay(value: string | undefined): number | null {
   return match ? Number(match[1]) * 60 + Number(match[2]) : null;
 }
 
-function displayTime(value: string | undefined): string {
+function displayTime(value: string | undefined, locale: "ar" | "fr"): string {
   const match = value?.match(/(\d{1,2}):(\d{2})/);
   if (!match) return "—";
-  const hour = Number(match[1]);
-  const minute = Number(match[2]);
   const date = new Date();
-  date.setHours(hour, minute, 0, 0);
-  return new Intl.DateTimeFormat("ar", { hour: "numeric", minute: "2-digit" }).format(date);
+  date.setHours(Number(match[1]), Number(match[2]), 0, 0);
+  return new Intl.DateTimeFormat(locale === "ar" ? "ar" : "fr-FR", { hour: "numeric", minute: "2-digit" }).format(date);
 }
 
 export default function PrayerTimes({ now }: PrayerTimesProps) {
+  const { locale, t } = useLocale();
+  const Arrow = locale === "ar" ? ArrowUpLeft : ArrowUpRight;
   const [coordinates, setCoordinates] = useState<Coordinates | null>(null);
   const [timings, setTimings] = useState<Record<string, string> | null>(null);
   const [timezone, setTimezone] = useState("");
@@ -58,21 +59,21 @@ export default function PrayerTimes({ now }: PrayerTimesProps) {
           method: "4",
         });
         const response = await fetch(`https://api.aladhan.com/v1/timings/${apiDate(dateKey)}?${params}`, { signal: controller.signal });
-        if (!response.ok) throw new Error("تعذّر الوصول إلى خدمة المواقيت.");
+        if (!response.ok) throw new Error(t("prayerLocationServiceError"));
         const payload = await response.json() as TimingsResponse;
-        if (payload.code !== 200 || !payload.data?.timings) throw new Error("لم تصل مواقيت الصلاة بشكل صحيح.");
+        if (payload.code !== 200 || !payload.data?.timings) throw new Error(t("prayerInvalidResponse"));
         setTimings(payload.data.timings);
         setTimezone(payload.data.meta?.timezone ?? "");
       } catch (cause) {
         if (cause instanceof DOMException && cause.name === "AbortError") return;
-        setError(cause instanceof Error ? cause.message : "حدث خطأ أثناء تحميل المواقيت.");
+        setError(cause instanceof Error ? cause.message : t("prayerGenericError"));
       } finally {
         if (!controller.signal.aborted) setLoading(false);
       }
     };
     void load();
     return () => controller.abort();
-  }, [coordinates, dateKey]);
+  }, [coordinates, dateKey, t]);
 
   const nextPrayer = useMemo(() => {
     if (!timings) return null;
@@ -86,7 +87,7 @@ export default function PrayerTimes({ now }: PrayerTimesProps) {
 
   const requestLocation = () => {
     if (!navigator.geolocation) {
-      setError("متصفحك لا يوفّر تحديد الموقع. يمكنك استخدام بوصلة القبلة بإدخال الإحداثيات يدويًا.");
+      setError(t("prayerNoGeolocation"));
       return;
     }
     setError("");
@@ -97,9 +98,7 @@ export default function PrayerTimes({ now }: PrayerTimesProps) {
       },
       (reason) => {
         setLoading(false);
-        setError(reason.code === reason.PERMISSION_DENIED
-          ? "لم يُسمح بالوصول إلى الموقع. يمكنك المحاولة مرة أخرى من إعدادات المتصفح."
-          : "تعذّر تحديد موقعك. تأكد من تفعيل الموقع ثم أعد المحاولة.");
+        setError(reason.code === reason.PERMISSION_DENIED ? t("prayerPermissionDenied") : t("prayerLocationFailed"));
       },
       { enableHighAccuracy: false, timeout: 12_000, maximumAge: 10 * 60 * 1000 },
     );
@@ -109,9 +108,9 @@ export default function PrayerTimes({ now }: PrayerTimesProps) {
     <section id="prayers" className="section-shell prayer-section">
       <div className="prayer-panel">
         <div className="prayer-intro">
-          <div className="section-eyebrow"><span className="eyebrow-line" /><span>إيقاع يومك</span></div>
-          <h2>مواقيت الصلاة</h2>
-          <p>رتّب يومك حول الصلاة، لا العكس.</p>
+          <div className="section-eyebrow"><span className="eyebrow-line" /><span>{t("prayerEyebrow")}</span></div>
+          <h2>{t("prayerTitle")}</h2>
+          <p>{t("prayerDescription")}</p>
           {timezone && <span className="location-label"><MapPin size={13} /> {timezone}</span>}
         </div>
 
@@ -120,38 +119,38 @@ export default function PrayerTimes({ now }: PrayerTimesProps) {
             <div className="prayer-empty">
               <span className="prayer-empty-icon"><LocateFixed size={23} /></span>
               <div>
-                <strong>{loading ? "جارٍ تحديد الموقع…" : "اعرض مواقيت مدينتك"}</strong>
-                <p>{error || "بعد إذنك، نرسل الإحداثيات إلى خدمة AlAdhan لحساب مواقيت الصلاة."}</p>
+                <strong>{loading ? t("gettingLocation") : t("showPrayerTimes")}</strong>
+                <p>{error || t("prayerLocationNote")}</p>
               </div>
               <button className="button button-primary button-small" type="button" onClick={requestLocation} disabled={loading}>
-                {loading ? "لحظة…" : "تحديد موقعي"}<ArrowUpLeft size={15} />
+                {loading ? t("wait") : t("findMyLocation")}<Arrow size={15} />
               </button>
             </div>
           ) : (
             <>
               <div className="prayer-times-grid">
-                {PRAYERS.map(({ key, name, sub, Icon }) => {
+                {PRAYERS.map(({ key, nameKey, subKey, Icon }) => {
                   const isNext = key === nextPrayer?.key;
                   return (
                     <div className={`prayer-time ${isNext ? "prayer-time-next" : ""}`} key={key}>
                       <span className="prayer-time-icon"><Icon size={17} strokeWidth={1.8} /></span>
-                      <span className="prayer-time-name">{name}{isNext && <i>{nextPrayer?.tomorrow ? "فجر الغد" : "القادمة"}</i>}</span>
-                      <strong>{displayTime(timings[key])}</strong>
-                      <small>{sub}</small>
+                      <span className="prayer-time-name">{t(nameKey)}{isNext && <i>{nextPrayer?.tomorrow ? t("tomorrowFajr") : t("nextPrayer")}</i>}</span>
+                      <strong>{displayTime(timings[key], locale)}</strong>
+                      <small>{t(subKey)}</small>
                     </div>
                   );
                 })}
               </div>
               <div className="prayer-footnote">
-                <span><MapPin size={13} /> محسوبة لموقعك · أم القرى</span>
-                <button type="button" onClick={requestLocation} disabled={loading}>{loading ? "تحديث…" : "تحديث الموقع"}</button>
+                <span><MapPin size={13} /> {t("calculatedFor")} · {t("umAlQura")}</span>
+                <button type="button" onClick={requestLocation} disabled={loading}>{loading ? t("updating") : t("updateLocation")}</button>
               </div>
               {error && <p className="inline-error" role="status">{error}</p>}
             </>
           )}
         </div>
       </div>
-      <p className="privacy-note">مواقيت الصلاة من خدمة AlAdhan باستخدام الإحداثيات بعد موافقتك فقط؛ لا نحفظها في حساب.</p>
+      <p className="privacy-note">{t("prayerPrivacy")}</p>
     </section>
   );
 }

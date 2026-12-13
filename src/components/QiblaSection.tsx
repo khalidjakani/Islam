@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { AlertCircle, Compass, LocateFixed, MapPin, Navigation, RotateCcw } from "lucide-react";
 import { angularDifference, distanceToMakkahKm, isValidCoordinates, qiblaBearing } from "../lib/qibla";
+import { useLocale } from "../i18n";
 import SectionHeading from "./SectionHeading";
 
 interface Coordinates { latitude: number; longitude: number }
@@ -9,12 +10,13 @@ type PermissionableOrientationConstructor = {
   requestPermission?: () => Promise<string>;
 };
 
-function cardinalDirection(bearing: number): string {
-  const directions = ["الشمال", "الشمال الشرقي", "الشرق", "الجنوب الشرقي", "الجنوب", "الجنوب الغربي", "الغرب", "الشمال الغربي"];
-  return directions[Math.round(bearing / 45) % directions.length];
+function cardinalDirection(bearing: number, directionName: (key: "dirNorth" | "dirNorthEast" | "dirEast" | "dirSouthEast" | "dirSouth" | "dirSouthWest" | "dirWest" | "dirNorthWest") => string): string {
+  const directions = ["dirNorth", "dirNorthEast", "dirEast", "dirSouthEast", "dirSouth", "dirSouthWest", "dirWest", "dirNorthWest"] as const;
+  return directionName(directions[Math.round(bearing / 45) % directions.length]);
 }
 
 export default function QiblaSection() {
+  const { locale, t, formatNumber } = useLocale();
   const [coordinates, setCoordinates] = useState<Coordinates | null>(null);
   const [heading, setHeading] = useState<number | null>(null);
   const [status, setStatus] = useState("");
@@ -54,7 +56,7 @@ export default function QiblaSection() {
 
   const locate = () => {
     if (!navigator.geolocation) {
-      setStatus("متصفحك لا يدعم تحديد الموقع. أدخل الإحداثيات يدويًا.");
+      setStatus(t("qiblaNoGeolocation"));
       return;
     }
     setLoading(true);
@@ -69,19 +71,17 @@ export default function QiblaSection() {
       },
       (error) => {
         setLoading(false);
-        setStatus(error.code === error.PERMISSION_DENIED
-          ? "لم يُسمح بالوصول للموقع. يمكنك إدخال الإحداثيات يدويًا."
-          : "تعذّر تحديد موقعك. تأكد من تفعيل الموقع ثم أعد المحاولة.");
+        setStatus(error.code === error.PERMISSION_DENIED ? t("qiblaPermissionDenied") : t("qiblaLocationFailed"));
       },
       { enableHighAccuracy: false, timeout: 12_000, maximumAge: 5 * 60 * 1000 },
     );
   };
 
   const applyManualCoordinates = () => {
-    const latitude = Number(latitudeInput.trim());
-    const longitude = Number(longitudeInput.trim());
+    const latitude = Number(latitudeInput.trim().replace(",", "."));
+    const longitude = Number(longitudeInput.trim().replace(",", "."));
     if (!latitudeInput.trim() || !longitudeInput.trim() || !isValidCoordinates(latitude, longitude)) {
-      setStatus("أدخل خط عرض بين ‎−90 و90، وخط طول بين ‎−180 و180.");
+      setStatus(t("coordinateValidation"));
       return;
     }
     setCoordinates({ latitude, longitude });
@@ -98,16 +98,18 @@ export default function QiblaSection() {
     try {
       const result = await constructor.requestPermission();
       setPermissionNeeded(result !== "granted");
-      if (result !== "granted") setStatus("لم يُمنح إذن البوصلة. سيبقى اتجاه القبلة ظاهرًا بالدرجات.");
+      if (result !== "granted") setStatus(t("compassDenied"));
       else setStatus("");
     } catch {
-      setStatus("تعذّر تفعيل حساس الاتجاه. يمكنك متابعة استخدام زاوية القبلة.");
+      setStatus(t("compassEnableError"));
     }
   };
 
+  const directionLabel = (key: Parameters<typeof t>[0]) => t(key);
+
   return (
     <section id="qibla" className="section-shell content-section qibla-section">
-      <SectionHeading eyebrow="وجهتك إلى الكعبة" title="القبلة، أينما كنت" description="احسب اتجاه القبلة من موقعك مباشرة. يمنحك الهاتف بوصلة حية، ويمكنك دائمًا إدخال الإحداثيات يدويًا." icon={<Compass size={15} />} />
+      <SectionHeading eyebrow={t("qiblaEyebrow")} title={t("qiblaTitle")} description={t("qiblaDescription")} icon={<Compass size={15} />} />
 
       <div className="qibla-panel">
         <div className="qibla-visual">
@@ -115,39 +117,39 @@ export default function QiblaSection() {
             <div className="compass-orbit orbit-outer" /><div className="compass-orbit orbit-inner" />
             <div className="compass-rose" style={{ transform: `rotate(${heading === null ? 0 : -heading}deg)` }}>
               {Array.from({ length: 72 }, (_, index) => <span key={index} className={`compass-tick ${index % 9 === 0 ? "tick-major" : index % 3 === 0 ? "tick-medium" : ""}`} style={{ transform: `rotate(${index * 5}deg)` }} />)}
-              <span className="compass-north">شمال</span><span className="compass-east">شرق</span><span className="compass-south">جنوب</span><span className="compass-west">غرب</span>
+              <span className="compass-north">{t("dirNorth")}</span><span className="compass-east">{t("dirEast")}</span><span className="compass-south">{t("dirSouth")}</span><span className="compass-west">{t("dirWest")}</span>
               {bearing !== null && <div className="qibla-pointer" style={{ transform: `rotate(${bearing}deg)` }}><span className="pointer-head" /><span className="pointer-tail" /><span className="pointer-kaaba">✦</span></div>}
             </div>
             <div className="compass-hub"><span /></div>
             <div className="compass-glint" />
           </div>
           <div className="qibla-readout">
-            {bearing === null ? <><span className="readout-label">اتجاه القبلة</span><strong>حدّد موقعك أولًا</strong></> : aligned ? <><span className="readout-label">أحسنت</span><strong className="aligned-copy">أنت باتجاه القبلة</strong></> : <><span className="readout-label">من الشمال</span><strong>{bearing.toFixed(1)}° <small>{cardinalDirection(bearing)}</small></strong></>}
+            {bearing === null ? <><span className="readout-label">{t("qiblaDirection")}</span><strong>{t("locateFirst")}</strong></> : aligned ? <><span className="readout-label">{t("wellDone")}</span><strong className="aligned-copy">{t("alignedWithQibla")}</strong></> : <><span className="readout-label">{t("fromNorth")}</span><strong>{new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(bearing)}° <small>{cardinalDirection(bearing, (key) => directionLabel(key))}</small></strong></>}
           </div>
-          {heading !== null && <span className="device-heading"><Navigation size={13} /> اتجاه جهازك {Math.round(heading)}°</span>}
-          {bearing !== null && distance !== null && <span className="distance-label"><MapPin size={13} /> تبعد عن مكة نحو {Math.round(distance).toLocaleString("ar-EG")} كم</span>}
+          {heading !== null && <span className="device-heading"><Navigation size={13} /> {t("deviceHeading", { degrees: formatNumber(Math.round(heading)) })}</span>}
+          {bearing !== null && distance !== null && <span className="distance-label"><MapPin size={13} /> {t("distanceToMakkah", { distance: formatNumber(Math.round(distance)) })}</span>}
         </div>
 
         <div className="qibla-controls">
-          <span className="section-eyebrow"><span className="eyebrow-line" />ابدأ من هنا</span>
-          <h3>تحديد موقعك</h3>
-          <p>نستخدم إحداثياتك لحساب الاتجاه على جهازك فقط، ولا نحفظها في حساب أو خادم.</p>
+          <span className="section-eyebrow"><span className="eyebrow-line" />{t("startHere")}</span>
+          <h3>{t("locateTitle")}</h3>
+          <p>{t("qiblaPrivacy")}</p>
           <button className="button button-primary location-button" type="button" disabled={loading} onClick={locate}>
-            <LocateFixed size={18} /> {loading ? "جارٍ تحديد الموقع…" : coordinates ? "تحديث موقعي" : "استخدم موقعي الحالي"}
+            <LocateFixed size={18} /> {loading ? t("gettingLocation") : coordinates ? t("updateMyLocation") : t("useCurrentLocation")}
           </button>
           {permissionNeeded && coordinates && (
-            <button className="compass-permission-button" type="button" onClick={enableCompass}>تفعيل البوصلة الحية على iPhone</button>
+            <button className="compass-permission-button" type="button" onClick={enableCompass}>{t("enableCompass")}</button>
           )}
-          {coordinates && !sensorAvailable && <p className="sensor-note">يحسب هذا المتصفح الاتجاه بالدرجات، لكنه لا يدعم البوصلة الحية.</p>}
+          {coordinates && !sensorAvailable && <p className="sensor-note">{t("compassUnavailable")}</p>}
           {status && <p className="inline-error" role="status"><AlertCircle size={15} />{status}</p>}
 
-          <div className="coordinate-divider"><span />أو أدخل الإحداثيات يدويًا<span /></div>
+          <div className="coordinate-divider"><span />{t("coordinatesDivider")}<span /></div>
           <div className="coordinates-form">
-            <label><span>خط العرض</span><input inputMode="decimal" autoComplete="off" value={latitudeInput} onChange={(event) => setLatitudeInput(event.target.value)} placeholder="مثال: 24.7136" /></label>
-            <label><span>خط الطول</span><input inputMode="decimal" autoComplete="off" value={longitudeInput} onChange={(event) => setLongitudeInput(event.target.value)} placeholder="مثال: 46.6753" /></label>
-            <button className="button button-secondary coordinate-submit" type="button" onClick={applyManualCoordinates}><Compass size={16} /> احسب الاتجاه</button>
+            <label><span>{t("latitude")}</span><input inputMode="decimal" autoComplete="off" value={latitudeInput} onChange={(event) => setLatitudeInput(event.target.value)} placeholder={t("latitudePlaceholder")} /></label>
+            <label><span>{t("longitude")}</span><input inputMode="decimal" autoComplete="off" value={longitudeInput} onChange={(event) => setLongitudeInput(event.target.value)} placeholder={t("longitudePlaceholder")} /></label>
+            <button className="button button-secondary coordinate-submit" type="button" onClick={applyManualCoordinates}><Compass size={16} /> {t("calculateDirection")}</button>
           </div>
-          {coordinates && <button className="clear-location" type="button" onClick={() => { setCoordinates(null); setHeading(null); setStatus(""); }}><RotateCcw size={13} /> مسح الموقع من هذه الصفحة</button>}
+          {coordinates && <button className="clear-location" type="button" onClick={() => { setCoordinates(null); setHeading(null); setStatus(""); }}><RotateCcw size={13} /> {t("clearLocation")}</button>}
         </div>
       </div>
     </section>
