@@ -21,11 +21,13 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 98px; }
+html { width: 100%; min-height: 100%; overflow-x: clip; scroll-behavior: smooth; scroll-padding-top: 98px; }
 body {
+  width: 100%;
   min-width: 320px;
   margin: 0;
-  overflow-x: hidden;
+  overflow-x: clip;
+
   background:
     radial-gradient(ellipse at 82% 4%, rgba(32, 94, 70, .28), transparent 32rem),
     radial-gradient(ellipse at 5% 31%, rgba(24, 74, 57, .16), transparent 35rem),
@@ -34,6 +36,9 @@ body {
   font-size: 15px;
   line-height: 1.7;
 }
+#root { width: 100vw; max-width: 100%; min-width: 320px; min-height: 100vh; overflow-x: clip; }
+main { width: 100%; min-width: 0; }
+.site-header, .site-footer { width: 100%; }
 body::before {
   position: fixed;
   z-index: -1;
@@ -331,7 +336,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   .desktop-nav { gap: 0; }.desktop-nav a { padding-inline: 9px; font-size: 12px; }.hero-section { gap: 20px; }.hero-art { transform: scale(.93); }.feature-strip { grid-template-columns: repeat(3, 1fr); }.prayer-panel { grid-template-columns: 205px 1fr; gap: 20px; }.prayer-panel { padding: 21px; }
 }
 @media (max-width: 800px) {
-  .shell, .section-shell { width: min(100% - 36px, 690px); }
+  .shell, .section-shell { width: calc(100vw - 30px); max-width: 690px; margin-inline: auto; }
   .header-inner { min-height: 70px; gap: 12px; }.desktop-nav { display: none; }.header-cta { margin-inline-start: auto; padding: 9px 12px; font-size: 10px; }.mobile-menu-button { display: grid; width: 40px; height: 40px; flex: 0 0 auto; place-items: center; border: 1px solid rgba(217,182,111,.25); border-radius: 10px; background: rgba(217,182,111,.06); color: var(--gold-bright); cursor: pointer; }.mobile-nav { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; padding-top: 0; padding-bottom: 14px; }.mobile-nav a { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid rgba(217,182,111,.13); border-radius: 9px; background: rgba(16,49,38,.65); color: #bdc9bc; font-size: 11px; }
   .hero-section { min-height: auto; grid-template-columns: 1fr; gap: 0; padding-top: 50px; }.hero-copy { max-width: 640px; margin-inline: auto; text-align: center; }.hero-kicker { margin-inline: auto; }.hero-copy h1 { font-size: clamp(47px, 9vw, 66px); }.hero-description { margin-inline: auto; }.hero-actions { justify-content: center; }.hero-note { justify-content: center; }.hero-art { width: min(100%, 540px); min-height: 460px; margin: -15px auto 0; transform: scale(.9); }.hero-scroll-hint { display: none; }
   .feature-strip { margin-top: 4px; }.prayer-section { padding-top: 70px; }.prayer-panel { grid-template-columns: 1fr; gap: 16px; }.prayer-intro { padding-inline: 3px; }.prayer-intro h2 { font-size: 28px; }.prayer-intro > p { font-size: 11px; }.location-label { margin-top: 8px; }
@@ -339,7 +344,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
   .closing-shell { padding-top: 85px; padding-bottom: 62px; }.closing-banner { padding: 24px; }.footer-bottom { flex-wrap: wrap; justify-content: center; padding-block: 12px; text-align: center; }.footer-top > p { display: none; }
 }
 @media (max-width: 560px) {
-  .shell, .section-shell { width: calc(100% - 30px); }
+  .shell, .section-shell { width: calc(100vw - 30px); max-width: none; margin-inline: auto; }
   .header-inner { min-height: 66px; }.brand-mark { width: 38px; height: 38px; }.brand-copy strong { font-size: 22px; }.brand-copy small { font-size: 9px; }.header-cta { padding: 8px 10px; }.header-cta .status-dot { width: 6px; height: 6px; }
   .hero-section { padding-top: 37px; }.hero-kicker { font-size: 10px; }.hero-copy h1 { margin-top: 19px; font-size: 45px; }.hero-description { font-size: 12px; }.hero-actions { gap: 8px; margin-top: 22px; }.hero-actions .button { min-height: 42px; padding-inline: 12px; font-size: 11px; }.hero-note { font-size: 10px; }.hero-art { min-height: 390px; margin-top: -7px; transform: none; margin-bottom: -45px; }.orbit-one { width: 285px; height: 215px; }.orbit-two { width: 320px; height: 240px; }.art-moon { top: 13%; right: 14%; width: 67px; height: 67px; }.art-moon span { width: 65px; height: 64px; }.quran-plinth { width: min(330px, calc(100vw - 46px)); height: 170px; }.quran-book { width: min(190px, 58vw); height: 245px; }.art-float-card { max-width: 190px; gap: 8px; padding: 8px 9px; }.hijri-float { top: 17%; left: 0; }.verse-float { right: 0; bottom: 8%; }.art-float-card strong { font-size: 9px; }.art-float-card small { font-size: 8px; }.verse-float strong { font-size: 12px; }.art-caption { bottom: 0; font-size: 8px; }
   .feature-strip { grid-template-columns: repeat(2, 1fr); gap: 3px; padding: 8px; }.feature-link { gap: 8px; padding: 9px 6px; }.feature-icon { width: 34px; height: 34px; }.feature-copy strong { font-size: 10px; }.feature-copy small { font-size: 8px; }
